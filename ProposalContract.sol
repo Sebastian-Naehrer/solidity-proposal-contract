@@ -25,6 +25,8 @@ contract ProposalContract {
 
     address[] private voted_addresses;
 
+    // ****************** Constructor **********************
+
     constructor() {
         owner = msg.sender;
         voted_addresses.push(msg.sender);
@@ -106,6 +108,10 @@ contract ProposalContract {
         }
     }
 
+    function teminateProposal() external onlyOwner active {
+        proposal_history[counter].is_active = false;
+    }
+
     // ****************** Helper Functions **********************
 
     // Challenge 3: Require at least 60% approval.
@@ -123,5 +129,25 @@ contract ProposalContract {
         }
 
         return proposal.approve * 100 >= total_votes * 60;
+    }
+
+    // ****************** Query Functions **********************
+
+    function isVoted(address _address) public view returns(bool) {
+        for (uint i = 0; i < voted_addresses.length; i++) {
+            if (voted_addresses[i] == _address) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function getCurrentProposal() external view returns(Proposal memory) {
+        return proposal_history[counter];
+    }
+
+    function getProposal(uint256 number) external view returns(Proposal memory) {
+        return proposal_history[number];
     }
 }
